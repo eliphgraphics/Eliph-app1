@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Eliph Edu Examination System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f5f9;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background: #0a3d62;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+
+    .container {
+      width: 90%;
+      max-width: 800px;
+      margin: auto;
+      margin-top: 30px;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      color: #0a3d62;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      padding: 10px 20px;
+      background: #0a3d62;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background: #1e6091;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .question {
+      margin-top: 15px;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      padding: 10px;
+      color: gray;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Eliph Edu Examination System</h1>
+  <p>Standard University Online Exam Portal</p>
+</header>
+
+<div class="container">
+
+  <!-- HOME -->
+  <div class="card" id="home">
+    <h2>Select Portal</h2>
+    <button onclick="showAdmin()">Admin Login</button>
+    <button onclick="showStudent()">Student Portal</button>
+  </div>
+
+  <!-- ADMIN LOGIN -->
+  <div class="card hidden" id="adminLogin">
+    <h2>Admin Login</h2>
+    <input type="text" id="adminUser" placeholder="Username">
+    <input type="password" id="adminPass" placeholder="Password">
+    <button onclick="adminLogin()">Login</button>
+  </div>
+
+  <!-- ADMIN DASHBOARD -->
+  <div class="card hidden" id="adminDashboard">
+    <h2>Admin Dashboard</h2>
+
+    <h3>Add Question (Objective)</h3>
+    <input type="text" id="questionText" placeholder="Enter question">
+
+    <input type="text" id="optA" placeholder="Option A">
+    <input type="text" id="optB" placeholder="Option B">
+    <input type="text" id="optC" placeholder="Option C">
+    <input type="text" id="optD" placeholder="Option D">
+
+    <select id="correctAnswer">
+      <option value="">Select Correct Answer</option>
+      <option value="A">Option A</option>
+      <option value="B">Option B</option>
+      <option value="C">Option C</option>
+      <option value="D">Option D</option>
+    </select>
+
+    <button onclick="addQuestion()">Add Question</button>
+
+    <h3>Uploaded Questions</h3>
+    <div id="questionList"></div>
+  </div>
+
+  <!-- STUDENT DETAILS -->
+  <div class="card hidden" id="studentDetails">
+    <h2>Student Information</h2>
+    <input type="text" id="studentName" placeholder="Full Name">
+    <input type="text" id="matricNo" placeholder="Matric Number">
+    <button onclick="startExam()">Start Exam</button>
+  </div>
+
+  <!-- EXAM PAGE -->
+  <div class="card hidden" id="examPage">
+    <h2>Examination Questions</h2>
+    <div id="examQuestions"></div>
+    <button onclick="submitExam()">Submit Exam</button>
+  </div>
+
+</div>
+
+<footer>
+  &copy; 2026 Eliph Edu | Examination System
+</footer>
+
+<script>
+  let questions = [];
+
+  function showAdmin() {
+    hideAll();
+    document.getElementById("adminLogin").classList.remove("hidden");
+  }
+
+  function showStudent() {
+    hideAll();
+    document.getElementById("studentDetails").classList.remove("hidden");
+  }
+
+  function adminLogin() {
+    let user = document.getElementById("adminUser").value;
+    let pass = document.getElementById("adminPass").value;
+
+    if (user === "admin" && pass === "1234") {
+      hideAll();
+      document.getElementById("adminDashboard").classList.remove("hidden");
+    } else {
+      alert("Invalid login!");
+    }
+  }
+
+  function addQuestion() {
+    let q = document.getElementById("questionText").value;
+    let a = document.getElementById("optA").value;
+    let b = document.getElementById("optB").value;
+    let c = document.getElementById("optC").value;
+    let d = document.getElementById("optD").value;
+    let correct = document.getElementById("correctAnswer").value;
+
+    if (!q || !a || !b || !c || !d || !correct) {
+      alert("Please fill all fields");
+      return;
+    }
+
+    questions.push({ q, a, b, c, d, correct });
+    displayQuestions();
+    clearFields();
+  }
+
+  function displayQuestions() {
+    let list = document.getElementById("questionList");
+    list.innerHTML = "";
+    questions.forEach((item, index) => {
+      list.innerHTML += `<p>${index+1}. ${item.q}</p>`;
+    });
+  }
+
+  function startExam() {
+    let name = document.getElementById("studentName").value;
+    let matric = document.getElementById("matricNo").value;
+
+    if (!name || !matric) {
+      alert("Please enter your details");
+      return;
+    }
+
+    hideAll();
+    document.getElementById("examPage").classList.remove("hidden");
+
+    let examDiv = document.getElementById("examQuestions");
+    examDiv.innerHTML = "";
+
+    questions.forEach((item, index) => {
+      examDiv.innerHTML += `
+        <div class="question">
+          <p><b>${index+1}. ${item.q}</b></p>
+          <input type="radio" name="q${index}" value="A"> ${item.a}<br>
+          <input type="radio" name="q${index}" value="B"> ${item.b}<br>
+          <input type="radio" name="q${index}" value="C"> ${item.c}<br>
+          <input type="radio" name="q${index}" value="D"> ${item.d}<br>
+        </div>
+      `;
+    });
+  }
+
+  function submitExam() {
+    let score = 0;
+
+    questions.forEach((item, index) => {
+      let answer = document.querySelector(`input[name="q${index}"]:checked`);
+      if (answer && answer.value === item.correct) {
+        score++;
+      }
+    });
+
+    alert("Exam Submitted!\nYour Score: " + score + " / " + questions.length);
+    location.reload();
+  }
+
+  function clearFields() {
+    document.getElementById("questionText").value = "";
+    document.getElementById("optA").value = "";
+    document.getElementById("optB").value = "";
+    document.getElementById("optC").value = "";
+    document.getElementById("optD").value = "";
+    document.getElementById("correctAnswer").value = "";
+  }
+
+  function hideAll() {
+    document.getElementById("home").classList.add("hidden");
+    document.getElementById("adminLogin").classList.add("hidden");
+    document.getElementById("adminDashboard").classList.add("hidden");
+    document.getElementById("studentDetails").classList.add("hidden");
+    document.getElementById("examPage").classList.add("hidden");
+  }
+</script>
+
+</body>
+</html>
